@@ -529,7 +529,7 @@ function switchGame(game) {
 
   if (home) return;
   if (game === "wheel") {
-    heroTitle.innerHTML = 'Spin the <span class="accent">Wheel</span>';
+    heroTitle.innerHTML = 'Lucky <span class="accent">Draw</span>';
   } else if (game === "price") {
     heroTitle.innerHTML = `<span class="accent">Price</span> Guess`;
   } else if (isMemory) {

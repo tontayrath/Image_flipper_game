@@ -75,9 +75,12 @@ const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'
       for (let i = 0; i < 150 && $('wheelDecision').hidden; i++) await new Promise(r => setTimeout(r, 50));
       check(!$('wheelDecision').hidden && $('wheelHistory').children.length === 1, 'One winner per spin');
       const names = [...$('wheelPool').children].map(li => li.textContent);
-      const angle = parseFloat($('wheelDisc').style.transform.slice(7));
-      const pointed = names[Math.floor(((360 - angle % 360) % 360) / (360 / names.length))];
-      check($('wheelResult').textContent.endsWith(pointed), 'Pointer matches winner');
+      check(names.includes($('wheelResult').textContent), 'Revealed guest is eligible');
+      const stage = document.querySelector('.wheel-stage.has-winner').getBoundingClientRect();
+      check(stage.width >= document.documentElement.clientWidth-1 && stage.height >= innerHeight-1, 'Winner fills screen');
+      const ball = $('raffleDrum').getContext('2d').getImageData(758,358,1,1).data;
+      check(ball[0] > 170 && ball[1] > 90 && ball[3] === 255, 'Gold ball exits the drum');
+
     })()`);
     await evaluate(`localStorage.setItem('vanhong_price_game_v1', JSON.stringify(DEFAULT_BLIND_JEWELRY.slice(0, 3).map(p => ({...p, price: 2500, low: 2000, high: 2600}))));`);
     await send('Page.reload');
@@ -295,24 +298,9 @@ const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'
       const field = document.getElementById('wheelNames');
       field.value = Array.from({length: 29}, (_, i) => (i + 3) + '. សុខ សុភា').join('\\n');
       document.getElementById('wheelAdd').click();
-      const canvas = document.getElementById('wheelDisc');
-      const pixels = canvas.getContext('2d').getImageData(0, 0, 800, 800).data;
-      const ink = Array(31).fill(0);
-      for (let y = 0; y < 800; y++) {
-        for (let x = 0; x < 800; x++) {
-          const dx = x - 400, dy = y - 400;
-          const r = Math.hypot(dx, dy);
-          if (r < 180 || r > 372) continue;
-          const turn = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1) % 1;
-          const sector = Math.floor(turn * 31);
-          const p = (y * 800 + x) * 4;
-          const red = pixels[p], green = pixels[p + 1];
-          if (sector % 2 ? red === 67 && green === 31 : red === 255 && green === 248) ink[sector]++;
-        }
-      }
-      if (ink.some(n => n < 12)) throw new Error('Missing guest label in 31-slice wheel: ' + ink);
+      if (document.getElementById('wheelPool').children.length !== 31) throw new Error('Expected 31 guests');
     })()`);
-    console.log('PASS: guest label pixels in all 31 slices with Khmer names');
+    console.log('PASS: drum accepts 31 guests including Khmer names');
   } finally {
     if (socket) socket.close();
     browser.kill();

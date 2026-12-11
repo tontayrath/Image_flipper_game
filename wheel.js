@@ -1,11 +1,10 @@
 (() => {
   const key = 'vanhong_guest_wheel_v1';
   const el = id => document.getElementById(id);
-  const disc = el('wheelDisc');
-  const colors = ['#582c5f', '#edc3a5', '#77496e', '#f7dec2'];
+  const drum = el('raffleDrum');
+  const stage = drum.closest('.wheel-stage');
   let draw = { names: [], history: [] };
   let spinning = false;
-  let angle = 0;
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (saved && Array.isArray(saved.names) && saved.names.every(n => typeof n === 'string') &&
@@ -21,47 +20,67 @@
     const removed = new Set(draw.history.filter(h => h.action === 'removed').map(h => h.name));
     return draw.names.filter(n => !removed.has(n));
   }
-  function rotate(degrees) {
-    angle = degrees;
-    disc.style.transform = 'rotate(' + degrees + 'deg)';
-  }
-  function paint(names) {
-    const ctx = disc.getContext('2d');
-    const count = names.length || 8;
-    const step = 2 * Math.PI / count;
-    ctx.clearRect(0, 0, 800, 800);
-    ctx.save();
-    ctx.translate(400, 400);
-    ctx.rotate(-Math.PI / 2);
-    for (let i = 0; i < count; i++) {
-      ctx.fillStyle = colors[i % colors.length];
+  function paint(count, progress = 0, released = false) {
+    const ctx = drum.getContext('2d');
+    ctx.clearRect(0, 0, drum.width, drum.height);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    function path(points, stroke, width, fill) {
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, 400, i * step, (i + 1) * step);
-      ctx.fill();
-      if (!names.length || count > 90) continue;
-      ctx.save();
-      ctx.clip();
-      ctx.rotate((i + 0.5) * step);
-      ctx.fillStyle = i % 2 ? '#431f49' : '#fff8f2';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.font = 'bold ' + Math.min(38, Math.floor(900 / count)) + 'px ' +
-        getComputedStyle(disc).fontFamily;
-      ctx.fillText(names[i], 367, 0, 184);
-      ctx.restore();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
     }
-    ctx.beginPath();
-    ctx.arc(0, 0, 52, 0, 2 * Math.PI);
-    ctx.fillStyle = '#e8b78a';
-    ctx.fill();
-    ctx.fillStyle = '#582c5f';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.rotate(Math.PI / 2);
-    ctx.font = 'bold 50px Georgia';
-    ctx.fillText('✦', 0, 0);
-    ctx.restore();
+    function rail(points) {
+      path(points, '#9c7892', 10);
+      path(points, '#f9dfca', 4);
+    }
+    function ball(x, y, radius, gold) {
+      const light = ctx.createRadialGradient(x-radius*.34, y-radius*.43, 1, x, y, radius);
+      light.addColorStop(0, '#fff5ce');
+      light.addColorStop(.34, gold ? '#ffda78' : '#ffbd67');
+      light.addColorStop(.78, gold ? '#e09a36' : '#e98735');
+      light.addColorStop(1, '#ad5729');
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI*2);
+      ctx.fillStyle = light; ctx.fill();
+    }
+    const mixing = Math.min(1, progress / .70);
+    const angle = .16 + Math.PI * 4 * (1 - (1 - mixing) ** 2);
+    const end = (x, y, i) => [x + 51*Math.cos(angle+i*Math.PI/4), y + 116*Math.sin(angle+i*Math.PI/4)];
+    const left = Array.from({length:8}, (_,i) => end(230,205,i));
+    const right = Array.from({length:8}, (_,i) => end(651,164,i));
+    // The drum turns around a fixed horizontal axle; the stand stays grounded.
+    rail([[158,385],[207,196],[248,393],[158,385],[616,435],[724,398],[672,158],[616,435]]);
+    rail([[248,393],[724,398]]);
+    path([...left,left[0]], '#ddc8d9', 3, '#fcf5ff18');
+    const visible = Math.min(32,count);
+    const dropping = released || progress >= .70;
+    const shake = Math.sin(Math.PI*mixing);
+    for (let i=0; i<visible - Number(dropping); i++) {
+      const col = i % 12, row = Math.floor(i/12);
+      const baseX = 250 + col*32 + (row%2)*13;
+      const x = baseX + shake*17*Math.sin(mixing*16+i*3);
+      const y = 294 - (baseX-230)*.098 - row*34 - 86*shake*Math.abs(Math.sin(mixing*10+i*1.8));
+      const toExit = i === visible-1 ? Math.max(0,(progress-.52)/.18) : 0;
+      ball(x+(611-x)*toExit,y+(245-y)*toExit,20,i===visible-1 || i%4===0);
+    }
+    for (let i=0; i<8; i++) {
+      const j = (i+1)%8;
+      if (Math.cos(angle+(i+.5)*Math.PI/4) < 0) continue;
+      path([left[i],right[i],right[j],left[j]], '#ffe8db99', 2,
+        i%2 ? '#fff5e71a' : '#fffaff0b');
+    }
+    path([...right,right[0]], '#fff2e5bb', 3, '#fcf5ff12');
+    rail([[179,211],[206,207]]);
+    rail([[680,161],[710,157],[712,195],[735,193]]);
+    path([[622,279],[645,314],[729,346],[753,342]], '#efceab', 6);
+    if (dropping && count) {
+      const t = released ? 1 : Math.min(1,(progress-.70)/.30);
+      const x = 611+147*t;
+      const y = 245+113*t-22*Math.abs(Math.sin(t*2*Math.PI))*(1-t);
+      ball(x,y,20+5*t,true);
+    }
   }
   function list(id, values) {
     el(id).replaceChildren(...values.map(value => {
@@ -75,10 +94,13 @@
     const last = draw.history.at(-1);
     const pending = last?.action === 'pending';
     const locked = spinning || pending;
-    paint(names);
-    if (pending && !spinning) rotate(360 - (names.indexOf(last.name) + 0.5) * 360 / names.length);
-    el('wheelResult').textContent = spinning ? 'Round and round…' : pending ? 'Winner — ' + last.name :
-      names.length ? 'Ready to spin' : draw.names.length ? 'All guests have been drawn.' : 'Add guest names to start.';
+    const revealed = pending && !spinning;
+    stage.classList.toggle('is-presenting', locked);
+    stage.classList.toggle('has-winner', revealed);
+    stage.querySelector('.winner-label').hidden = !revealed;
+    paint(names.length, 0, revealed);
+    el('wheelResult').textContent = spinning ? 'Mixing the balls…' : revealed ? last.name :
+      names.length ? 'Ready to draw' : draw.names.length ? 'All guests have been drawn.' : 'Add guest names to start.';
     el('wheelDecision').hidden = !pending || spinning;
     el('wheelSpin').hidden = pending && !spinning;
     el('wheelSpin').disabled = locked || !names.length;
@@ -119,32 +141,26 @@
     const names = eligible();
     if (spinning || !names.length || draw.history.at(-1)?.action === 'pending') return;
     const index = Math.floor(Math.random() * names.length);
-    const step = 360 / names.length;
-    const start = angle % 360;
-    const target = 360 - (index + 0.5) * step;
-    const distance = 360 * 5 + (target - start + 360) % 360;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     draw.history.push({ name: names[index], action: 'pending' });
     save();
     spinning = true;
     render();
     const began = performance.now();
-    let previousSlice = Math.floor(start / step);
+
     let lastTick = -Infinity;
     function frame(now) {
       const t = reduced ? 1 : Math.min(1, (now - began) / 4200);
-      rotate(start + distance * (1 - (1 - t) ** 3));
-      const slice = Math.floor(angle / step);
-      if (activeGame === 'wheel' && slice !== previousSlice && now - lastTick > 65 && !reduced) {
+      paint(names.length, t);
+      if (activeGame === 'wheel' && t < .7 && now - lastTick > 140 && !reduced) {
         playTickSound(false);
         lastTick = now;
       }
-      previousSlice = slice;
       if (t < 1) return requestAnimationFrame(frame);
       spinning = false;
       render();
       if (activeGame === 'wheel') {
-        if (!reduced) triggerConfettiBurst(disc);
+        if (!reduced) triggerConfettiBurst(drum);
         playWinnerFanfare();
         el('wheelKeep').focus();
       }
@@ -166,7 +182,6 @@
       showCancelButton: true, confirmButtonText: 'Start new draw' });
     if (!result.isConfirmed) return;
     draw.history = [];
-    rotate(0);
     save();
     render();
   };

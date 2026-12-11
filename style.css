@@ -1961,9 +1961,12 @@ body.hide-captions .card-caption {
 .wheel-view { grid-column: 1/-1; display: grid; grid-template-columns: minmax(0,1.6fr) minmax(240px,1fr); gap: 20px; align-items: start; }
 .wheel-stage, .wheel-panel { padding: clamp(16px,3vw,38px); border: 1px solid var(--rose-gold); border-radius: var(--radius); min-width: 0; }
 .wheel-stage { display: grid; justify-items: center; gap: 16px; text-align: center; color: white; background: radial-gradient(ellipse at top,#89517f,var(--purple-deep) 73%); }
-.wheel-frame { width: min(100%,460px,52vh); position: relative; border: 6px solid var(--rose-gold); border-radius: 50%; box-shadow: 0 8px 32px #200c2880; }
-.wheel-frame::after { content: ''; position: absolute; left: 50%; top: -10px; transform: translateX(-50%); border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 26px solid #ffdf98; filter: drop-shadow(0 2px 2px #34172d); }
-#wheelDisc { display: block; width: 100%; height: auto; border-radius: 50%; }
+#raffleDrum { display: block; width: min(100%, 720px); height: auto; }
+.wheel-stage.is-presenting { position: fixed; inset: 0; z-index: 20; border: 0; border-radius: 0; align-content: safe center; overflow: auto; padding: clamp(16px, 4vw, 64px); }
+.wheel-stage.is-presenting #raffleDrum { width: min(90vw, 100vh, 960px); }
+.wheel-stage.has-winner #raffleDrum { width: min(65vw, 53vh, 560px); }
+.wheel-stage.has-winner #wheelResult { font: 800 clamp(40px, 8vw, 145px)/1.35 var(--khmer-sans), var(--sans); max-width: 100%; }
+.winner-label { color: var(--rose-gold); font: 700 16px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
 #wheelResult { font: 700 clamp(18px,2vw,30px)/1.25 var(--sans); overflow-wrap: anywhere; }
 .wheel-stage .pc-action { background: var(--rose-gold); color: var(--purple-deep); }
 .wheel-panel { display: grid; gap: 16px; background: var(--bg); overflow-wrap: anywhere; }
