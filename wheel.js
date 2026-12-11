@@ -3,6 +3,7 @@
   const el = id => document.getElementById(id);
   const drum = el('raffleDrum');
   const stage = drum.closest('.wheel-stage');
+  const cutaway = el('winnerCutaway');
   let draw = { names: [], history: [] };
   let spinning = false;
   try {
@@ -160,11 +161,14 @@
     save();
     spinning = true;
     render();
+    if (!reduced) cutaway.load();
     const began = performance.now();
 
     let lastTick = -Infinity;
+    let cutawayStarted = false;
     function frame(now) {
-      const t = reduced ? 1 : Math.min(1, (now - began) / 4200);
+      const elapsed = now - began;
+      const t = reduced ? 1 : Math.min(1, elapsed / 4200);
       paint(names.length, t);
       if (!reduced && t < 1) {
         const cue = t < .70 ? 'Drawing in ' + Math.ceil(3*(1-t/.70)) : 'Here comes the winner…';
@@ -175,6 +179,20 @@
         lastTick = now;
       }
       if (t < 1) return requestAnimationFrame(frame);
+      if (!reduced && elapsed < 6350) {
+        if (!cutawayStarted) {
+          cutawayStarted = true;
+          stage.classList.add('is-cutaway');
+          if (activeGame === 'wheel') playTone(92, .8, 0, .09, 'sine', 48);
+          cutaway.play().catch(() => {});
+        }
+        // Keep the animated drum visible until the browser actually plays the clip.
+        cutaway.hidden = cutaway.currentTime === 0 || cutaway.readyState < 2;
+        return requestAnimationFrame(frame);
+      }
+      cutaway.hidden = true;
+      cutaway.pause();
+      stage.classList.remove('is-cutaway');
       spinning = false;
       render();
       if (activeGame === 'wheel') {

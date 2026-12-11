@@ -1981,6 +1981,11 @@ body.hide-captions .card-caption {
   @keyframes draw-reveal { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
 }
 #raffleDrum { display: block; width: min(100%, 720px); height: auto; }
+#winnerCutaway { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 2; pointer-events: none; background: #1e101e; }
+@media (prefers-reduced-motion:no-preference) {
+  .wheel-stage.is-cutaway #raffleDrum { transform-origin: 84% 75%; animation: ball-closeup 2.15s ease-out both; }
+  @keyframes ball-closeup { from { transform: scale(1); } to { transform: scale(1.55); } }
+}
 .wheel-stage.is-presenting { position: fixed; inset: 0; z-index: 20; border: 0; border-radius: 0; align-content: safe center; overflow: auto; padding: clamp(16px, 4vw, 64px); }
 .wheel-stage.is-presenting #raffleDrum { width: min(90vw, 100vh, 960px); }
 .wheel-stage.has-winner #raffleDrum { width: min(65vw, 53vh, 560px); }
