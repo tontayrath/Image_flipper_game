@@ -161,7 +161,7 @@
     save();
     spinning = true;
     render();
-    if (!reduced) cutaway.load();
+    if (!reduced && cutaway.currentTime > 0) cutaway.currentTime = 0;
     const began = performance.now();
 
     let lastTick = -Infinity;
