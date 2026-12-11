@@ -424,5 +424,10 @@
     $('pcManageBtn').disabled = false;
     reset();
   }
-  bootLibrary();
+  Promise.all([mainGamesReady, bootLibrary()]).then(() => {
+    $('gameLoadStatus').hidden = true;
+    document.querySelector('.welcome-games').hidden = false;
+  }).catch(() => {
+    $('gameLoadStatus').textContent = 'Games could not load. Refresh this page to try again.';
+  });
 })();

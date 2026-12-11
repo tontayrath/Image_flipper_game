@@ -587,8 +587,8 @@ function renderMemoryCards() {
 
           <div class="card-face card-front">
             <div class="card-media">
-              <img class="card-photo-bg" src="${item.src}" alt="" aria-hidden="true" />
-              <img class="card-photo" src="${item.src}" alt="${escapeHtml(item.name)}" />
+              <img loading="lazy" class="card-photo-bg" src="${item.src}" alt="" aria-hidden="true" />
+              <img loading="lazy" class="card-photo" src="${item.src}" alt="${escapeHtml(item.name)}" />
               <span class="card-pill">${pad(index + 1)}</span>
             </div>
             <div class="card-caption">${escapeHtml(item.name)}</div>
@@ -1447,4 +1447,4 @@ async function boot() {
   startNewBlindGame(true);
 }
 
-boot();
+const mainGamesReady = boot();

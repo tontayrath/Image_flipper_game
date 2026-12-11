@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VANHONG — Gratitude &amp; Celebration Games</title>
 
+  <link rel="stylesheet" href="style.css" />
+  <script defer fetchpriority="high" src="./vendor/sweetalert2.all.min.js"></script>
+  <script defer fetchpriority="high" src="app.js"></script>
+  <script defer fetchpriority="high" src="price.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Khmer:wght@100..900&display=swap"
     rel="stylesheet"
+    media="print" onload="this.media='all'"
   />
-  <script src="./vendor/sweetalert2.all.min.js"></script>
-  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="ambient-flair" id="ambientFlair" aria-hidden="true"></div>
@@ -25,7 +28,8 @@
       <button type="button" class="sound-toggle welcome-sound" aria-label="Welcome and game sounds" aria-pressed="true"><span class="icon-sound-on" aria-hidden="true">♫</span><span class="icon-sound-off" aria-hidden="true" hidden>♩</span><span class="sound-label">SOUND ON</span></button>
       <img class="welcome-logo" src="./Logo/EXE_VANHONG_PRIMARY_LOGO_DIGITAL_18K%20Rose%20Gold.png" alt="VANHONG Jewelers">
       <h1 id="welcomeTitle">Choose your <em>game.</em></h1>
-      <div class="welcome-games">
+      <p role="status" id="gameLoadStatus">Loading games…</p>
+      <div class="welcome-games" hidden>
         <button type="button" data-play="memory">
           <span class="welcome-emblem" aria-hidden="true"><svg
   class="lucide lucide-layers"
@@ -378,7 +382,5 @@
   <input type="file" id="bulkUploadInput" accept="image/*" multiple hidden />
   <input type="file" id="singleUploadInput" accept="image/*" hidden />
 
-  <script src="app.js"></script>
-  <script src="price.js"></script>
 </body>
 </html>
