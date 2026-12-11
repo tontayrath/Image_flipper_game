@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VANHONG — Gratitude &amp; Celebration Games</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Khmer:wght@100..900&display=swap"
+    rel="stylesheet"
+  />
+  <script src="./vendor/sweetalert2.all.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-flair" id="ambientFlair" aria-hidden="true"></div>
+  <div class="panic-vignette" id="panicVignette" aria-hidden="true"></div>
+  <div class="countdown-ghost" id="countdownGhost" aria-hidden="true"></div>
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+  <main class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+    <div class="welcome-stage">
+      <button type="button" class="sound-toggle welcome-sound" aria-label="Welcome and game sounds" aria-pressed="true"><span class="icon-sound-on" aria-hidden="true">♫</span><span class="icon-sound-off" aria-hidden="true" hidden>♩</span><span class="sound-label">SOUND ON</span></button>
+      <img class="welcome-logo" src="./Logo/EXE_VANHONG_PRIMARY_LOGO_DIGITAL_18K%20Rose%20Gold.png" alt="VANHONG Jewelers">
+      <h1 id="welcomeTitle">Choose your <em>game.</em></h1>
+      <div class="welcome-games">
+        <button type="button" data-play="memory">
+          <span class="welcome-emblem" aria-hidden="true"><svg
+  class="lucide lucide-layers"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+</svg></span>
+          <span class="welcome-choice"><strong>Memory Challenge</strong><span>Flip the cards. Remember the pieces.</span><b aria-hidden="true">↗</b></span>
+        </button>
+        <button type="button" data-play="blind">
+          <span class="welcome-emblem" aria-hidden="true"><svg
+  class="lucide lucide-timer"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="10" x2="14" y1="2" y2="2" />
+  <line x1="12" x2="15" y1="14" y2="11" />
+  <circle cx="12" cy="14" r="8" />
+</svg></span>
+          <span class="welcome-choice"><strong>Blind Guess</strong><span>Give your team clues. Beat the clock.</span><b aria-hidden="true">↗</b></span>
+        </button>
+        <button type="button" data-play="price">
+          <span class="welcome-emblem" aria-hidden="true"><svg
+  class="lucide lucide-tag"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+  <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+</svg></span>
+          <span class="welcome-choice"><strong>Price Guess</strong><span>Two guesses. Closest price wins.</span><b aria-hidden="true">↗</b></span>
+        </button>
+      </div>
+    </div>
+  </main>
+  <div class="wrap" id="gameShell" hidden>
+    <!-- Clear Header: VANHONG Logo + Dynamic Title + Game Switcher -->
+    <header class="hero">
+      <div class="hero-left">
+        <div class="tw" id="logoSlot" title="VANHONG Jewelers">
+          <div class="glow" aria-hidden="true"></div>
+          <div class="tile">
+            <img
+              src="./Logo/EXE_VANHONG_PRIMARY_LOGO_DIGITAL_Purple.png"
+              alt="VANHONG Jewelers"
+              class="brand-logo"
+              id="brandLogo"
+            />
+            <span class="logo-fallback" aria-hidden="true">VH</span>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <span class="hero-eyebrow">VANHONG · GRATITUDE &amp; CELEBRATION</span>
+          <h1 class="hero-title" id="heroTitle">
+            <span class="accent">Jewelry</span> Memory Challenge
+          </h1>
+        </div>
+      </div>
+
+      <nav class="game-tabs" aria-label="Switch game">
+        <button type="button" class="gtab" id="gameHome">← Welcome</button>
+        <button type="button" class="gtab is-active" data-game="memory" id="tabMemory">
+          <span class="gtab-num">01</span>
+          <span>Memory Challenge</span>
+        </button>
+        <button type="button" class="gtab" data-game="blind" id="tabBlind">
+          <span class="gtab-num">02</span>
+          <span>Blind Guess</span>
+        </button>
+        <button type="button" class="gtab" data-game="price" id="tabPrice">
+          <span class="gtab-num">03</span>
+          <span>Price Guess</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== GAME 1: JEWELRY MEMORY CHALLENGE ==================== -->
+    <section class="game-view is-active" id="viewMemory" aria-label="Jewelry Memory Challenge">
+      <nav class="menu" aria-label="Memory game controls">
+        <div class="menu-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+        <button type="button" class="mbtn is-primary" id="flipAllBtn" title="Shortcut: A">
+          <b>A</b>
+          <span id="flipAllLabel">Flip All 9</span>
+        </button>
+
+        <button type="button" class="mbtn" id="shuffleBtn" title="Shortcut: S">
+          <b>S</b>
+          <span>Shuffle</span>
+        </button>
+
+        <button type="button" class="mbtn" id="photosBtn" title="Customize 9 memory photos (P)">
+          <b>P</b>
+          <span>Photos</span>
+        </button>
+
+        <button type="button" class="mbtn mbtn-right sound-toggle" title="Toggle sound effects" aria-pressed="true">
+          <svg class="ico icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg class="ico icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <span class="sound-label">SOUND ON</span>
+        </button>
+      </nav>
+
+      <main class="board-wrap" aria-label="9 Jewelry Cards">
+        <div class="board" id="cardGrid"></div>
+      </main>
+    </section>
+
+    <!-- ==================== GAME 2: BLIND GUESS ==================== -->
+    <section class="game-view game-view-blind" id="viewBlind" aria-label="Blind Guess" hidden>
+      <main class="bg-stage">
+        <!-- Team 1 Panel -->
+        <aside class="team-card is-active" id="teamCard0">
+          <span class="team-badge" id="teamBadge0">ACTIVE TURN</span>
+          <input
+            type="text"
+            class="team-name-input"
+            id="teamName0"
+            value="Team 1"
+            aria-label="Team 1 name"
+            title="Click to edit Team 1 name"
+          />
+          <div class="team-score" id="teamScore0">0</div>
+          <div class="team-adjust">
+            <button type="button" class="adj-btn" data-team="0" data-delta="-1" aria-label="Subtract 1 from Team 1">−</button>
+            <button type="button" class="adj-btn" data-team="0" data-delta="1" aria-label="Add 1 to Team 1">+</button>
+          </div>
+        </aside>
+
+        <!-- Center Stage: Round Pill + Big 3D Card + Clickable 10s Timer + Judge Buttons -->
+        <div class="bg-center">
+          <div class="bg-meta">
+            <span class="bg-round-pill" id="bgRoundPill">IMAGE 1 / 10</span>
+            <label class="bg-target-pill" title="Number of correct guesses needed to win">
+              <span>WIN AT</span>
+              <select id="bgWinTarget" aria-label="Guesses to win">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </label>
+            <button type="button" class="bg-mini-btn" id="bgRandomBtn" title="Pick a random image now (N)">Random</button>
+            <button type="button" class="bg-mini-btn" id="bgPhotosBtn" title="Customize 10 photos (P)">Photos</button>
+            <button type="button" class="bg-mini-btn" id="bgNewGameBtn" title="New game & reshuffle (R)">Reset</button>
+          </div>
+
+          <div class="bg-card-shell">
+            <div class="card bg-card" id="bgCard" role="button" tabindex="0" aria-label="Blind Guess Center Card">
+              <div class="card-inner">
+                <div class="card-face card-back">
+                  <span class="card-index-tag" id="bgBackTag">01</span>
+                  <div class="card-watermark">
+                    <img src="./Logo/EXE_VANHONG_PRIMARY_LOGO_DIGITAL_18K%20Rose%20Gold.png" alt="" />
+                  </div>
+                  <span class="bg-back-title" id="bgBackTitle">Ready?</span>
+                  <span class="bg-back-sub" id="bgBackSub">Click timer or card to reveal &amp; start 10s</span>
+                </div>
+
+                <div class="card-face card-front">
+                  <div class="card-media">
+                    <img class="card-photo-bg" id="bgPhotoBg" src="" alt="" aria-hidden="true" />
+                    <img class="card-photo" id="bgPhoto" src="" alt="" />
+                    <span class="card-pill" id="bgFrontTag">01</span>
+                  </div>
+                  <div class="card-caption bg-caption" id="bgCaption"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clickable 10s Timer + Correct / Wrong Actions -->
+          <div class="bg-controls">
+            <button type="button" class="bg-timer" id="bgTimerBtn" title="Click to Start / Pause 10s timer (Space)">
+              <span class="bg-timer-bar" id="bgTimerBar"></span>
+              <span class="bg-timer-content">
+                <span class="bg-timer-label" id="bgTimerLabel">START TIMER</span>
+                <span class="bg-timer-secs" id="bgTimerSecs">10s</span>
+              </span>
+            </button>
+
+            <div class="bg-actions">
+              <button type="button" class="bg-btn bg-btn-correct" id="bgCorrectBtn" title="Shortcut: C">
+                <b>C</b>
+                <span>Correct (+1)</span>
+              </button>
+              <button type="button" class="bg-btn bg-btn-wrong" id="bgWrongBtn" title="Wrong guess buzz (X)">
+                <b>X</b>
+                <span>Wrong</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team 2 Panel -->
+        <aside class="team-card" id="teamCard1">
+          <span class="team-badge" id="teamBadge1">WAITING</span>
+          <input
+            type="text"
+            class="team-name-input"
+            id="teamName1"
+            value="Team 2"
+            aria-label="Team 2 name"
+            title="Click to edit Team 2 name"
+          />
+          <div class="team-score" id="teamScore1">0</div>
+          <div class="team-adjust">
+            <button type="button" class="adj-btn" data-team="1" data-delta="-1" aria-label="Subtract 1 from Team 2">−</button>
+            <button type="button" class="adj-btn" data-team="1" data-delta="1" aria-label="Add 1 to Team 2">+</button>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ==================== GAME 3: PRICE GUESS ==================== -->
+    <section class="game-view game-view-blind" id="viewPrice" aria-label="Price Guess" hidden>
+      <main class="bg-stage">
+        <!-- Team 1 -->
+        <aside class="team-card pc-team" id="pcTeamCard0">
+          <span class="team-badge">TEAM 1</span>
+          <input type="text" class="team-name-input" id="pcTeamName0" value="Team 1" aria-label="Team 1 name" />
+          <div class="team-score" id="pcScore0">0</div>
+          <div class="team-adjust">
+            <button type="button" class="adj-btn pc-adj" data-team="0" data-delta="-1" aria-label="Subtract 1 from Team 1">−</button>
+            <button type="button" class="adj-btn pc-adj" data-team="0" data-delta="1" aria-label="Add 1 to Team 1">+</button>
+          </div>
+          <label class="pc-guess-wrap">
+            <span class="pc-guess-label">TEAM 1 GUESS</span>
+            <span class="pc-guess-field">
+              <span class="pc-cur">$</span>
+              <input type="text" inputmode="numeric" class="pc-guess-input" id="pcGuess0" placeholder="0" autocomplete="off" />
+            </span>
+          </label>
+          <span class="pc-diff" id="pcDiff0"></span>
+        </aside>
+
+        <!-- Center: Card + Hint + Real Price + Action -->
+        <div class="bg-center pc-center">
+          <div class="bg-meta">
+            <span class="bg-round-pill" id="pcRoundPill">ROUND 1</span>
+            <label class="bg-target-pill" title="Points needed to win">
+              <span>WIN AT</span>
+              <select id="pcWinTarget" aria-label="Points to win">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </label>
+            <button type="button" class="bg-mini-btn" id="pcSkipBtn" title="Skip to another random piece (N)">Skip</button>
+            <button type="button" class="bg-mini-btn" id="pcManageBtn" title="Edit photos, prices & hints (P)">Prices / Photos</button>
+            <button type="button" class="bg-mini-btn" id="pcResetBtn" title="New game (R)">Reset</button>
+          </div>
+
+          <div class="bg-card-shell" id="pcCardShell">
+            <div class="card bg-card" id="pcCard" role="button" tabindex="0" aria-label="Price Guess Card">
+              <div class="card-inner">
+                <div class="card-face card-back">
+                  <span class="card-index-tag" id="pcBackTag">R01</span>
+                  <div class="card-watermark">
+                    <img src="./Logo/EXE_VANHONG_PRIMARY_LOGO_DIGITAL_18K%20Rose%20Gold.png" alt="" />
+                  </div>
+                  <span class="bg-back-title">Guess the Price!</span>
+                  <span class="bg-back-sub">Click card or press Space to reveal the piece</span>
+                </div>
+                <div class="card-face card-front">
+                  <div class="card-media">
+                    <img class="card-photo-bg" id="pcPhotoBg" src="" alt="" aria-hidden="true" />
+                    <img class="card-photo" id="pcPhoto" src="" alt="" />
+                    <span class="card-pill" id="pcFrontTag">#01</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pc-info">
+            <div class="pc-hint is-locked" id="pcHint">
+              <span class="pc-hint-label">PRICE HINT</span>
+              <span class="pc-hint-range" id="pcHintRange">Flip card to see</span>
+            </div>
+            <div class="pc-price" id="pcPricePanel">
+              <span class="pc-price-label">ACTUAL PRICE</span>
+              <span class="pc-price-value" id="pcPriceValue">$ ? ? ?</span>
+            </div>
+          </div>
+
+          <button type="button" class="pc-action" id="pcActionBtn" title="Space">
+            <b>SPC</b>
+            <span id="pcActionLabel">Flip Card</span>
+          </button>
+        </div>
+
+        <!-- Team 2 -->
+        <aside class="team-card pc-team" id="pcTeamCard1">
+          <span class="team-badge">TEAM 2</span>
+          <input type="text" class="team-name-input" id="pcTeamName1" value="Team 2" aria-label="Team 2 name" />
+          <div class="team-score" id="pcScore1">0</div>
+          <div class="team-adjust">
+            <button type="button" class="adj-btn pc-adj" data-team="1" data-delta="-1" aria-label="Subtract 1 from Team 2">−</button>
+            <button type="button" class="adj-btn pc-adj" data-team="1" data-delta="1" aria-label="Add 1 to Team 2">+</button>
+          </div>
+          <label class="pc-guess-wrap">
+            <span class="pc-guess-label">TEAM 2 GUESS</span>
+            <span class="pc-guess-field">
+              <span class="pc-cur">$</span>
+              <input type="text" inputmode="numeric" class="pc-guess-input" id="pcGuess1" placeholder="0" autocomplete="off" />
+            </span>
+          </label>
+          <span class="pc-diff" id="pcDiff1"></span>
+        </aside>
+      </main>
+    </section>
+  </div>
+
+  <!-- Hidden file inputs for Memory Challenge & Blind Guess -->
+  <input type="file" id="bulkUploadInput" accept="image/*" multiple hidden />
+  <input type="file" id="singleUploadInput" accept="image/*" hidden />
+
+  <script src="app.js"></script>
+  <script src="price.js"></script>
+</body>
+</html>

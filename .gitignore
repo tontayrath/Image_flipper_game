@@ -1,0 +1,11 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+node_modules/
+
+# Confidential / non-runtime brand docs
+Logo/VANHONG_Brand Manual_2.0.pdf
