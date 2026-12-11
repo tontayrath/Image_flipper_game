@@ -50,6 +50,16 @@
     const end = (x, y, i) => [x + 51*Math.cos(angle+i*Math.PI/4), y + 116*Math.sin(angle+i*Math.PI/4)];
     const left = Array.from({length:8}, (_,i) => end(230,205,i));
     const right = Array.from({length:8}, (_,i) => end(651,164,i));
+    // A lit plinth grounds the glass drum on the stage.
+    const deck = ctx.createLinearGradient(0,388,0,471);
+    deck.addColorStop(0,'#98718b');
+    deck.addColorStop(.52,'#53374e');
+    deck.addColorStop(.56,'#e4b88d');
+    deck.addColorStop(1,'#352439');
+    ctx.beginPath(); ctx.ellipse(450,422,373,48,0,0,2*Math.PI);
+    ctx.fillStyle=deck; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(450,414,373,43,0,0,2*Math.PI);
+    ctx.strokeStyle='#e2b996'; ctx.lineWidth=2; ctx.stroke();
     // The drum turns around a fixed horizontal axle; the stand stays grounded.
     rail([[158,385],[207,196],[248,393],[158,385],[616,435],[724,398],[672,158],[616,435]]);
     rail([[248,393],[724,398]]);
@@ -72,6 +82,8 @@
         i%2 ? '#fff5e71a' : '#fffaff0b');
     }
     path([...right,right[0]], '#fff2e5bb', 3, '#fcf5ff12');
+    const glint = .5 + Math.sin(angle)*.15;
+    path([[268,132],[591,101]], 'rgba(255,246,235,'+glint+')', 4);
     rail([[179,211],[206,207]]);
     rail([[680,161],[710,157],[712,195],[735,193]]);
     path([[622,279],[645,314],[729,346],[753,342]], '#efceab', 6);
@@ -98,8 +110,10 @@
     stage.classList.toggle('is-presenting', locked);
     stage.classList.toggle('has-winner', revealed);
     stage.querySelector('.winner-label').hidden = !revealed;
+    el('drawRound').textContent = 'Draw ' + String(draw.history.length + (pending ? 0 : 1)).padStart(2,'0');
+    el('stageGuests').textContent = names.length + (names.length === 1 ? ' guest' : ' guests');
     paint(names.length, 0, revealed);
-    el('wheelResult').textContent = spinning ? 'Mixing the balls…' : revealed ? last.name :
+    el('wheelResult').textContent = spinning ? 'Drawing in 3' : revealed ? last.name :
       names.length ? 'Ready to draw' : draw.names.length ? 'All guests have been drawn.' : 'Add guest names to start.';
     el('wheelDecision').hidden = !pending || spinning;
     el('wheelSpin').hidden = pending && !spinning;
@@ -152,6 +166,10 @@
     function frame(now) {
       const t = reduced ? 1 : Math.min(1, (now - began) / 4200);
       paint(names.length, t);
+      if (!reduced && t < 1) {
+        const cue = t < .70 ? 'Drawing in ' + Math.ceil(3*(1-t/.70)) : 'Here comes the winner…';
+        if (el('wheelResult').textContent !== cue) el('wheelResult').textContent = cue;
+      }
       if (activeGame === 'wheel' && t < .7 && now - lastTick > 140 && !reduced) {
         playTickSound(false);
         lastTick = now;
