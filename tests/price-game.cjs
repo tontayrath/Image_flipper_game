@@ -60,6 +60,25 @@ const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'
       await new Promise((r) => setTimeout(r, 100));
     }
     console.log('Price script loaded');
+    await evaluate(`(async () => {
+      const $ = id => document.getElementById(id);
+      const check = (ok, message) => { if (!ok) throw new Error(message); };
+      document.querySelector('[data-play="wheel"]').click();
+      check(!$('viewWheel').hidden && $('wheelSpin').disabled, 'Empty wheel');
+      $('wheelNames').value = 'Dara\\ndara';
+      $('wheelAdd').click();
+      check($('wheelFeedback').textContent.includes('Repeated') && !$('wheelPool').children.length, 'Reject duplicates');
+      $('wheelNames').value = 'Dara S.\\nសុខា';
+      $('wheelAdd').click();
+      $('wheelSpin').click();
+      $('wheelSpin').click();
+      for (let i = 0; i < 150 && $('wheelDecision').hidden; i++) await new Promise(r => setTimeout(r, 50));
+      check(!$('wheelDecision').hidden && $('wheelHistory').children.length === 1, 'One winner per spin');
+      const names = [...$('wheelPool').children].map(li => li.textContent);
+      const angle = parseFloat($('wheelDisc').style.transform.slice(7));
+      const pointed = names[Math.floor(((360 - angle % 360) % 360) / (360 / names.length))];
+      check($('wheelResult').textContent.endsWith(pointed), 'Pointer matches winner');
+    })()`);
     await evaluate(`localStorage.setItem('vanhong_price_game_v1', JSON.stringify(DEFAULT_BLIND_JEWELRY.slice(0, 3).map(p => ({...p, price: 2500, low: 2000, high: 2600}))));`);
     await send('Page.reload');
     await new Promise(r => setTimeout(r, 200));
@@ -75,13 +94,25 @@ const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'
       const wait = async fn => { for (let i = 0; i < 150; i++) { if (await fn()) return; await new Promise(r => setTimeout(r, 20)); } throw new Error('Timed out waiting for browser state'); };
       const edit = (selector, value) => { const el = document.querySelector(selector); el.value = value; el.dispatchEvent(new Event('input', {bubbles: true})); };
       check(!$('welcome').hidden && $('gameShell').hidden, 'Welcome is the first screen');
-      for (const [game, view] of [['memory', 'viewMemory'], ['blind', 'viewBlind'], ['price', 'viewPrice']]) {
+      for (const [game, view] of [['memory', 'viewMemory'], ['blind', 'viewBlind'], ['price', 'viewPrice'], ['wheel', 'viewWheel']]) {
         const choice = document.querySelector('[data-play="' + game + '"]');
         choice.click();
         check($('welcome').hidden && !$('gameShell').hidden && !$(view).hidden, 'Welcome opens ' + game);
         click('gameHome');
         check(!$('welcome').hidden && document.activeElement === choice, 'Welcome restores focus for ' + game);
       }
+      document.querySelector('[data-play="wheel"]').click();
+      check(!$('wheelDecision').hidden && $('wheelHistory').children.length === 1, 'Winner decision survives refresh');
+      click('wheelRemove');
+      check($('wheelPool').children.length === 1, 'Removed winner leaves draw');
+      click('wheelSpin');
+      for (let i = 0; i < 150 && $('wheelDecision').hidden; i++) await new Promise(r => setTimeout(r, 50));
+      click('wheelKeep');
+      check($('wheelPool').children.length === 1 && $('wheelHistory').children.length === 2 && !$('wheelSpin').disabled, 'Kept winner stays eligible');
+      click('wheelReset'); Swal.clickConfirm();
+      await wait(() => $('wheelHistory').children.length === 0 && !Swal.isVisible());
+      check($('wheelPool').children.length === 2, 'New draw restores all guests');
+      click('gameHome');
       document.querySelector('[data-play="price"]').click();
       check(!$('viewPrice').hidden && $('viewMemory').hidden && $('viewBlind').hidden, 'Price tab opens exclusively');
       check(document.querySelector('.pc-demo-note').textContent.startsWith('3 / 3'), 'Existing Game 3 library migrated');

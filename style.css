@@ -1955,7 +1955,26 @@ body.hide-captions .card-caption {
 .welcome-logo { width: clamp(122px,13vw,186px); height: clamp(78px,9vw,116px); object-fit: contain; }
 .welcome h1 { margin: 12px 0 clamp(24px,3vw,44px); font: 800 clamp(40px,6.2vw,100px)/1.05 var(--sans); letter-spacing: -.05em; }
 .welcome h1 em { font-style: normal; color: var(--rose-gold); }
-.welcome-games { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(12px,1.6vw,24px); }
+.welcome-games { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(12px,1.6vw,24px); }
+@media (min-width:701px) and (max-width:1050px) { .welcome-games { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.game-tabs { flex-wrap: wrap; }
+.wheel-view { grid-column: 1/-1; display: grid; grid-template-columns: minmax(0,1.6fr) minmax(240px,1fr); gap: 20px; align-items: start; }
+.wheel-stage, .wheel-panel { padding: clamp(16px,3vw,38px); border: 1px solid var(--rose-gold); border-radius: var(--radius); min-width: 0; }
+.wheel-stage { display: grid; justify-items: center; gap: 16px; text-align: center; color: white; background: radial-gradient(ellipse at top,#89517f,var(--purple-deep) 73%); }
+.wheel-frame { width: min(100%,460px,52vh); position: relative; border: 6px solid var(--rose-gold); border-radius: 50%; box-shadow: 0 8px 32px #200c2880; }
+.wheel-frame::after { content: ''; position: absolute; left: 50%; top: -10px; transform: translateX(-50%); border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 26px solid #ffdf98; filter: drop-shadow(0 2px 2px #34172d); }
+#wheelDisc { display: block; width: 100%; height: auto; border-radius: 50%; }
+#wheelResult { font: 700 clamp(18px,2vw,30px)/1.25 var(--sans); overflow-wrap: anywhere; }
+.wheel-stage .pc-action { background: var(--rose-gold); color: var(--purple-deep); }
+.wheel-panel { display: grid; gap: 16px; background: var(--bg); overflow-wrap: anywhere; }
+.wheel-panel form { display: grid; gap: 8px; justify-items: start; }
+.wheel-panel label,.wheel-panel h2 { font: 700 20px var(--sans); color: var(--purple); }
+.wheel-panel textarea { width: 100%; resize: vertical; padding: 12px; border-radius: 10px; border: 1px solid var(--line); font: inherit; }
+.wheel-panel ul,.wheel-panel ol { padding-inline-start: 24px; max-height: 160px; overflow: auto; }
+.wheel-panel summary { cursor: pointer; font-weight: 700; }
+#wheelStorage,#wheelFeedback { font-size: 13px; }
+#wheelDecision { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+@media (max-width:700px) { .wheel-view { grid-template-columns: minmax(0,1fr); } }
 .welcome-games button { display: flex; flex-direction: column; overflow: hidden; text-align: left; border: 1px solid var(--rose-gold); border-radius: var(--radius); background: var(--bg); color: var(--ink); }
 .welcome-choice { position: relative; display: grid; align-content: start; gap: 6px; padding: 18px 42px 22px 16px; font: 400 14px/1.4 var(--sans); }
 .welcome-choice strong { color: var(--purple); font: 800 clamp(19px,2.4vw,36px)/1.1 var(--sans); letter-spacing: -.035em; }

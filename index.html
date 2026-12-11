@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css" />
   <script defer fetchpriority="high" src="./vendor/sweetalert2.all.min.js"></script>
   <script defer fetchpriority="high" src="app.js"></script>
+  <script defer src="wheel.js"></script>
   <script defer fetchpriority="high" src="price.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -86,6 +87,10 @@
 </svg></span>
           <span class="welcome-choice"><strong>Price Guess</strong><span>Two guesses. Closest price wins.</span><b aria-hidden="true">↗</b></span>
         </button>
+        <button type="button" data-play="wheel">
+          <span class="welcome-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="13" r="9"/><path d="M12 4v18M3 13h18M5.6 6.6l12.8 12.8M5.6 19.4L18.4 6.6"/><circle cx="12" cy="13" r="2"/><path d="m10 1 2 4 2-4z"/></svg></span>
+          <span class="welcome-choice"><strong>Spin the Wheel</strong><span>Add your guests. Spin for a winner.</span><b aria-hidden="true">↗</b></span>
+        </button>
       </div>
     </div>
   </main>
@@ -128,6 +133,7 @@
           <span class="gtab-num">03</span>
           <span>Price Guess</span>
         </button>
+        <button type="button" class="gtab" data-game="wheel" id="tabWheel"><span class="gtab-num">04</span><span>Spin the Wheel</span></button>
       </nav>
     </header>
 
@@ -375,6 +381,30 @@
           <span class="pc-diff" id="pcDiff1"></span>
         </aside>
       </main>
+    </section>
+    <section class="wheel-view" id="viewWheel" aria-label="Spin the Wheel" hidden>
+      <div class="wheel-stage">
+        <div class="wheel-frame"><canvas id="wheelDisc" width="800" height="800" aria-hidden="true"></canvas></div>
+        <p id="wheelResult" role="status"></p>
+        <button type="button" class="pc-action" id="wheelSpin">Spin the wheel</button>
+        <div id="wheelDecision" hidden>
+          <button type="button" class="pc-action" id="wheelRemove">Remove winner</button>
+          <button type="button" class="bg-mini-btn" id="wheelKeep">Keep for next spin</button>
+        </div>
+      </div>
+      <aside class="wheel-panel">
+        <form id="wheelForm">
+          <label for="wheelNames">Guest list</label>
+          <textarea id="wheelNames" rows="4" placeholder="One guest name per line" aria-describedby="wheelFeedback"></textarea>
+          <button type="submit" class="bg-mini-btn" id="wheelAdd">Add names</button>
+          <p id="wheelFeedback" role="status"></p>
+        </form>
+        <details><summary id="wheelCount"></summary><ul id="wheelPool"></ul></details>
+        <h2>Winner history</h2>
+        <ol id="wheelHistory" reversed></ol>
+        <button type="button" class="bg-mini-btn" id="wheelReset">Start new draw</button>
+        <p id="wheelStorage" role="status">Saved in this browser.</p>
+      </aside>
     </section>
   </div>
 
