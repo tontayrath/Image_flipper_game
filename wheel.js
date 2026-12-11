@@ -41,13 +41,14 @@
       ctx.fill();
       if (!names.length || count > 90) continue;
       ctx.save();
+      ctx.clip();
       ctx.rotate((i + 0.5) * step);
       ctx.fillStyle = i % 2 ? '#431f49' : '#fff8f2';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.font = 'bold ' + Math.min(38, Math.floor(1850 / count)) + 'px ' +
+      ctx.font = 'bold ' + Math.min(38, Math.floor(900 / count)) + 'px ' +
         getComputedStyle(disc).fontFamily;
-      ctx.fillText(names[i], 367, 268);
+      ctx.fillText(names[i], 367, 0, 184);
       ctx.restore();
     }
     ctx.beginPath();

@@ -290,6 +290,29 @@ const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'
       const welcomeShot = await send('Page.captureScreenshot', {format: 'png'});
       await fs.writeFile(path.join(os.tmpdir(), 'vh-welcome-' + width + '.png'), Buffer.from(welcomeShot.data, 'base64'));
     }
+    await evaluate(`(() => {
+      document.querySelector('[data-play="wheel"]').click();
+      const field = document.getElementById('wheelNames');
+      field.value = Array.from({length: 29}, (_, i) => (i + 3) + '. សុខ សុភា').join('\\n');
+      document.getElementById('wheelAdd').click();
+      const canvas = document.getElementById('wheelDisc');
+      const pixels = canvas.getContext('2d').getImageData(0, 0, 800, 800).data;
+      const ink = Array(31).fill(0);
+      for (let y = 0; y < 800; y++) {
+        for (let x = 0; x < 800; x++) {
+          const dx = x - 400, dy = y - 400;
+          const r = Math.hypot(dx, dy);
+          if (r < 180 || r > 372) continue;
+          const turn = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1) % 1;
+          const sector = Math.floor(turn * 31);
+          const p = (y * 800 + x) * 4;
+          const red = pixels[p], green = pixels[p + 1];
+          if (sector % 2 ? red === 67 && green === 31 : red === 255 && green === 248) ink[sector]++;
+        }
+      }
+      if (ink.some(n => n < 12)) throw new Error('Missing guest label in 31-slice wheel: ' + ink);
+    })()`);
+    console.log('PASS: guest label pixels in all 31 slices with Khmer names');
   } finally {
     if (socket) socket.close();
     browser.kill();
