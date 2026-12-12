@@ -68,18 +68,26 @@ const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'
       $('wheelNames').value = 'Dara\\ndara';
       $('wheelAdd').click();
       check($('wheelFeedback').textContent.includes('Repeated') && !$('wheelPool').children.length, 'Reject duplicates');
-      $('wheelNames').value = 'Dara S.\\nសុខា';
+      $('wheelNames').value = 'សុវណ្ណ រតនាសោភ័ណ មុនីវណ្ណា\\nសុជាតា ចន្ទរស្មី សិរីមង្គល';
       $('wheelAdd').click();
       $('wheelSpin').click();
       $('wheelSpin').click();
-      for (let i = 0; i < 150 && $('wheelDecision').hidden; i++) await new Promise(r => setTimeout(r, 50));
+      let opened = false;
+      for (let i = 0; i < 180 && $('wheelDecision').hidden; i++) {
+        if (document.querySelector('.wheel-stage.is-opening')) opened = true;
+        await new Promise(r => setTimeout(r, 50));
+      }
+      check(opened, 'Capsule opens before winner controls appear');
       check(!$('wheelDecision').hidden && $('wheelHistory').children.length === 1, 'One winner per spin');
       const names = [...$('wheelPool').children].map(li => li.textContent);
       check(names.includes($('wheelResult').textContent), 'Revealed guest is eligible');
       const stage = document.querySelector('.wheel-stage.has-winner').getBoundingClientRect();
       check(stage.width >= document.documentElement.clientWidth-1 && stage.height >= innerHeight-1, 'Winner fills screen');
-      const ball = $('raffleDrum').getContext('2d').getImageData(758,358,1,1).data;
-      check(ball[0] > 170 && ball[1] > 90 && ball[3] === 255, 'Gold ball exits the drum');
+      const canvas = $('raffleDrum').getContext('2d');
+      for (const x of [110,790]) {
+        const shell = canvas.getImageData(x,359,1,1).data;
+        check(shell[0] > 100 && shell[3] === 255, 'Opened shell visible on each side');
+      }
 
     })()`);
     await evaluate(`localStorage.setItem('vanhong_price_game_v1', JSON.stringify(DEFAULT_BLIND_JEWELRY.slice(0, 3).map(p => ({...p, price: 2500, low: 2000, high: 2600}))));`);

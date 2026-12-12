@@ -390,8 +390,19 @@
           <span id="stageGuests"></span>
         </div>
         <canvas id="raffleDrum" width="900" height="480" aria-hidden="true"></canvas>
-        <p class="winner-label" hidden>Lucky draw winner</p>
-        <p id="wheelResult" role="status"></p>
+        <div class="draw-title">
+          <p class="winner-label" hidden>Lucky draw winner</p>
+          <p id="wheelResult" role="status"></p>
+        </div>
+        <svg class="draw-audience" aria-hidden="true" viewBox="0 0 1200 130" preserveAspectRatio="none">
+          <defs><g id="draw-front-row" fill="#231528" stroke="#c19175" stroke-width="1.3" stroke-linejoin="round">
+            <path d="M-12 135V85Q-6 64 10 64L22 61Q7 49 13 34Q20 19 33 26Q48 33 41 49L35 59Q58 61 63 80L69 135Z"/>
+            <path d="M40 132L45 96Q48 79 63 73L75 68Q65 62 66 50Q66 36 78 35Q93 32 96 47Q100 58 88 68L104 72L121 51L134 21Q135 14 141 16L141 25L150 17Q155 17 151 25L143 36L134 59L117 87L110 134Z"/>
+            <path d="M107 136L112 110Q117 90 139 87Q127 78 132 64Q137 52 149 55Q164 59 161 73Q159 81 152 85Q174 90 178 107L184 134Z"/>
+            <path d="M175 136L178 114Q180 101 196 96Q187 88 190 77Q194 66 205 66Q216 68 218 79Q219 87 210 96Q233 101 236 119L250 135Z"/>
+          </g></defs>
+          <use href="#draw-front-row"/><use href="#draw-front-row" transform="translate(1200 0) scale(-1 1)"/>
+        </svg>
         <button type="button" class="pc-action" id="wheelSpin">Draw a name</button>
         <div id="wheelDecision" hidden>
           <button type="button" class="pc-action" id="wheelRemove">Remove winner</button>

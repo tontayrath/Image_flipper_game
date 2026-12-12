@@ -20,9 +20,21 @@
     const removed = new Set(draw.history.filter(h => h.action === 'removed').map(h => h.name));
     return draw.names.filter(n => !removed.has(n));
   }
-  function paint(count, progress = 0, released = false) {
+  function smooth(value) {
+    const t = Math.min(1, Math.max(0, value));
+    return t*t*(3-2*t);
+  }
+  function paint(count, progress = 0, reveal = 0) {
     const ctx = drum.getContext('2d');
     ctx.clearRect(0, 0, drum.width, drum.height);
+    const zoom = smooth(reveal / .43);
+    const opening = smooth((reveal-.62)/.38);
+    const scale = 1 + 3.5*zoom;
+    ctx.save();
+    ctx.translate(758-308*zoom, 368-135*zoom);
+    ctx.scale(scale,scale);
+    ctx.translate(-758,-368);
+    ctx.globalAlpha = 1-zoom;
     ctx.lineJoin = ctx.lineCap = 'round';
     function path(points, stroke, width, fill) {
       ctx.beginPath();
@@ -65,7 +77,7 @@
     rail([[248,393],[724,398]]);
     path([...left,left[0]], '#ddc8d9', 3, '#fcf5ff18');
     const visible = Math.min(32,count);
-    const dropping = released || progress >= .70;
+    const dropping = progress >= .70;
     const shake = Math.sin(Math.PI*mixing);
     for (let i=0; i<visible - Number(dropping); i++) {
       const col = i % 12, row = Math.floor(i/12);
@@ -88,11 +100,39 @@
     rail([[680,161],[710,157],[712,195],[735,193]]);
     path([[622,279],[645,314],[729,346],[753,342]], '#efceab', 6);
     if (dropping && count) {
-      const t = released ? 1 : Math.min(1,(progress-.70)/.30);
+      ctx.globalAlpha = 1;
+      const t = Math.min(1,(progress-.70)/.30);
       const x = 611+147*t;
-      const y = 245+113*t-22*Math.abs(Math.sin(t*2*Math.PI))*(1-t);
-      ball(x,y,20+5*t,true);
+      const y = t < .66 ? 245+123*(t/.66)**2 : 368-29*Math.sin(Math.PI*(t-.66)/.34);
+      const r = 20+5*t;
+      ctx.translate(x,y);
+      const glow = smooth((reveal-.48)/.18);
+      if (glow) {
+        const halo = ctx.createRadialGradient(0,0,0,0,0,65);
+        halo.addColorStop(0,'#fff1c4'); halo.addColorStop(.28,'#efb26a80'); halo.addColorStop(1,'#d8965800');
+        ctx.globalAlpha = glow*(1-opening*.8); ctx.fillStyle = halo; ctx.fillRect(-65,-65,130,130);
+        ctx.globalAlpha = 1;
+      }
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.translate(side*opening*72, opening*28);
+        ctx.rotate(side*opening*.65);
+        ctx.scale(1-opening*.32,1-opening*.32);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(side<0?-r:0,-r,r,2*r); ctx.clip();
+        ball(0,0,r,true);
+        ctx.strokeStyle='#fff0b7'; ctx.lineWidth=.45;
+        ctx.strokeRect(-6,-6,12,12);
+        ctx.rotate(Math.PI/4); ctx.strokeRect(-5,-5,10,10);
+        ctx.restore();
+        ctx.beginPath(); ctx.ellipse(0,0,.22+opening*5,r,0,0,2*Math.PI);
+        const rim=ctx.createLinearGradient(-5,0,5,0);
+        rim.addColorStop(0,'#945525'); rim.addColorStop(.5,glow>.2?'#fff1ba':'#dcaa64'); rim.addColorStop(1,'#ad7438');
+        ctx.fillStyle=rim; ctx.fill();
+        ctx.restore();
+      }
     }
+    ctx.restore();
   }
   function list(id, values) {
     el(id).replaceChildren(...values.map(value => {
@@ -112,7 +152,7 @@
     stage.querySelector('.winner-label').hidden = !revealed;
     el('drawRound').textContent = 'Draw ' + String(draw.history.length + (pending ? 0 : 1)).padStart(2,'0');
     el('stageGuests').textContent = names.length + (names.length === 1 ? ' guest' : ' guests');
-    paint(names.length, 0, revealed);
+    paint(names.length, revealed ? 1 : 0, revealed ? 1 : 0);
     el('wheelResult').textContent = spinning ? 'Drawing in 3' : revealed ? last.name :
       names.length ? 'Ready to draw' : draw.names.length ? 'All guests have been drawn.' : 'Add guest names to start.';
     el('wheelDecision').hidden = !pending || spinning;
@@ -163,9 +203,13 @@
     const began = performance.now();
 
     let lastTick = -Infinity;
+    let landed = false;
+    let clicked = false;
     function frame(now) {
-      const t = reduced ? 1 : Math.min(1, (now - began) / 4200);
-      paint(names.length, t);
+      const elapsed = now-began;
+      const t = reduced ? 1 : Math.min(1, elapsed / 3750);
+      const reveal = reduced ? 1 : Math.min(1,Math.max(0,(elapsed-3750)/2300));
+      paint(names.length, t, reveal);
       if (!reduced && t < 1) {
         const cue = t < .70 ? 'Drawing in ' + Math.ceil(3*(1-t/.70)) : 'Here comes the winner…';
         if (el('wheelResult').textContent !== cue) el('wheelResult').textContent = cue;
@@ -174,9 +218,23 @@
         playTickSound(false);
         lastTick = now;
       }
-      if (t < 1) return requestAnimationFrame(frame);
+      if (!landed && t >= .898) {
+        landed = true;
+        if (!reduced && activeGame === 'wheel') playTone(115,.19,0,.12,'sine',46);
+      }
+      if (reveal > 0 && reveal < .66) el('wheelResult').style.opacity = '0';
+      if (!clicked && reveal >= .66) {
+        clicked = true;
+        if (!reduced && activeGame === 'wheel') playTone(1480,.055,0,.05,'triangle',540);
+        stage.classList.add('is-opening');
+        stage.querySelector('.winner-label').hidden = false;
+        el('wheelResult').style.removeProperty('opacity');
+        el('wheelResult').textContent = names[index];
+      }
+      if (reveal < 1) return requestAnimationFrame(frame);
       spinning = false;
       render();
+      stage.classList.remove('is-opening');
       if (activeGame === 'wheel') {
         if (!reduced) triggerConfettiBurst(drum);
         playWinnerFanfare();
