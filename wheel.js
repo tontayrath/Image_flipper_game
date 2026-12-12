@@ -5,6 +5,7 @@
   const stage = drum.closest('.wheel-stage');
   const spinMs = 7000;
   const dropMs = 1400;
+  const closeup = .43;
   let draw = { names: [], history: [] };
   let spinning = false;
   try {
@@ -29,7 +30,7 @@
   function paint(count, progress = 0, reveal = 0) {
     const ctx = drum.getContext('2d');
     ctx.clearRect(0, 0, drum.width, drum.height);
-    const zoom = smooth(reveal / .43);
+    const zoom = smooth(reveal / closeup);
     const opening = smooth((reveal-.62)/.38);
     const scale = 1 + 3.5*zoom;
     ctx.save();
@@ -211,7 +212,7 @@
       const spin = Math.min(1, elapsed / spinMs);
       const drop = Math.min(1, Math.max(0, (elapsed-spinMs)/dropMs));
       const t = reduced ? 1 : .70*spin + .30*drop;
-      paint(names.length, t);
+      paint(names.length, t, reduced ? 0 : drop * closeup);
       if (!reduced && t < 1) {
         const secondsLeft = Math.ceil((spinMs-elapsed)/1000);
         const cue = secondsLeft > 3 ? 'Mixing the capsules…' : secondsLeft > 0 ? 'Drawing in ' + secondsLeft : 'Here comes the winner…';
