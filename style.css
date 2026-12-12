@@ -1983,7 +1983,6 @@ body.hide-captions .card-caption {
 #raffleDrum { display: block; width: min(100%, 720px); height: auto; }
 .wheel-stage.is-presenting { position: fixed; inset: 0; z-index: 20; border: 0; border-radius: 0; align-content: safe center; overflow: auto; padding: clamp(16px, 4vw, 64px); }
 .wheel-stage.is-presenting #raffleDrum { width: min(90vw, 100vh, 960px); }
-.draw-audience { display:none; }
 body:has(#viewWheel:not([hidden]) .is-presenting) { overflow:hidden; }
 .wheel-stage.is-presenting { grid-template: auto minmax(min-content,1fr) auto / minmax(0,1fr); align-content:stretch; }
 .wheel-stage.is-presenting #raffleDrum { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(100%,155vh); pointer-events:none; }
@@ -1993,16 +1992,10 @@ body:has(#viewWheel:not([hidden]) .is-presenting) { overflow:hidden; }
 .is-presenting #wheelDecision { grid-row:3; z-index:2; }
 .wheel-stage:is(.has-winner,.is-opening) .draw-title { align-self:center; width: min(96%, 1280px); }
 .wheel-stage:is(.has-winner,.is-opening) #wheelResult { font: 800 clamp(32px,6.4vw,110px)/1.55 var(--khmer-sans); color:#fffaf3; text-wrap:balance; }
-.wheel-stage:is(.has-winner,.is-opening) .draw-audience { display:block; position:absolute; width:100%; height:min(15vh,130px); bottom:0; left:0; pointer-events:none; }
-@media(max-width:700px) {
-  .wheel-stage:is(.has-winner,.is-opening) .draw-audience { height:clamp(36px,12vw,75px); }
-}
 @media(prefers-reduced-motion:no-preference) {
   .wheel-stage.has-winner #wheelResult { animation:none; }
   .is-opening .draw-title { animation:capsule-name .64s ease-out both; }
-  .is-opening .draw-audience { animation:audience-cheer .72s ease-out both; }
   @keyframes capsule-name { from { opacity:0; transform:scale(.84); clip-path:inset(0 44%); } to { opacity:1; transform:none; clip-path:inset(0); } }
-  @keyframes audience-cheer { 0% { transform:translateY(100%); } 70% { transform:translateY(-3%); } 100% { transform:none; } }
 }
 .winner-label { color: var(--rose-gold); font: 700 16px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
 #wheelResult { font: 700 clamp(18px,2vw,30px)/1.25 var(--sans); overflow-wrap: anywhere; }
