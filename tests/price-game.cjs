@@ -72,12 +72,10 @@ const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'
       $('wheelAdd').click();
       $('wheelSpin').click();
       $('wheelSpin').click();
-      let opened = false;
-      for (let i = 0; i < 330 && $('wheelDecision').hidden; i++) {
-        if (document.querySelector('.wheel-stage.is-opening')) opened = true;
+      const started = performance.now();
+      while (performance.now()-started < 10000 && $('wheelDecision').hidden) {
         await new Promise(r => setTimeout(r, 50));
       }
-      check(opened, 'Capsule opens before winner controls appear');
       check(!$('wheelDecision').hidden && $('wheelHistory').children.length === 1, 'One winner per spin');
       const names = [...$('wheelPool').children].map(li => li.textContent);
       check(names.includes($('wheelResult').textContent), 'Revealed guest is eligible');

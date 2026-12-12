@@ -5,7 +5,6 @@
   const stage = drum.closest('.wheel-stage');
   const spinMs = 7000;
   const dropMs = 1400;
-  const revealMs = 5000;
   let draw = { names: [], history: [] };
   let spinning = false;
   try {
@@ -207,14 +206,12 @@
 
     let lastTick = -Infinity;
     let landed = false;
-    let clicked = false;
     function frame(now) {
       const elapsed = now-began;
       const spin = Math.min(1, elapsed / spinMs);
       const drop = Math.min(1, Math.max(0, (elapsed-spinMs)/dropMs));
       const t = reduced ? 1 : .70*spin + .30*drop;
-      const reveal = reduced ? 1 : Math.min(1,Math.max(0,(elapsed-spinMs-dropMs)/revealMs));
-      paint(names.length, t, reveal);
+      paint(names.length, t);
       if (!reduced && t < 1) {
         const secondsLeft = Math.ceil((spinMs-elapsed)/1000);
         const cue = secondsLeft > 3 ? 'Mixing the capsules…' : secondsLeft > 0 ? 'Drawing in ' + secondsLeft : 'Here comes the winner…';
@@ -228,19 +225,9 @@
         landed = true;
         if (!reduced && activeGame === 'wheel') playTone(115,.19,0,.12,'sine',46);
       }
-      if (reveal > 0 && reveal < .66) el('wheelResult').style.opacity = '0';
-      if (!clicked && reveal >= .66) {
-        clicked = true;
-        if (!reduced && activeGame === 'wheel') playTone(1480,.055,0,.05,'triangle',540);
-        stage.classList.add('is-opening');
-        stage.querySelector('.winner-label').hidden = false;
-        el('wheelResult').style.removeProperty('opacity');
-        el('wheelResult').textContent = names[index];
-      }
-      if (reveal < 1) return requestAnimationFrame(frame);
+      if (t < 1) return requestAnimationFrame(frame);
       spinning = false;
       render();
-      stage.classList.remove('is-opening');
       if (activeGame === 'wheel') {
         if (!reduced) triggerConfettiBurst(drum);
         playWinnerFanfare();
