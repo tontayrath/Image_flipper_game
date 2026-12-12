@@ -1972,6 +1972,24 @@ body.hide-captions .card-caption {
 .draw-marquee span { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .draw-marquee span:first-child::after, .draw-marquee span:last-child::before { content: ''; flex: 1; height: 1px; background: #ca9b7480; }
 .draw-marquee img { width: clamp(70px,8vw,120px); height: 54px; object-fit: contain; }
+.spin-stage .draw-marquee {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+  min-height: 54px;
+}
+.spin-stage .draw-marquee img {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 132px;
+  height: auto;
+  pointer-events: none;
+}
+.spin-stage.is-presenting .draw-marquee img { width: clamp(160px, 11vw, 210px); }
+.spin-stage .draw-marquee span:first-child::after,
+.spin-stage .draw-marquee span:last-child::before { content: none; }
 .wheel-stage.has-winner { background: radial-gradient(ellipse at 50% 54%, #955d76 0%, #573351 43%, #281628 90%); }
 .has-winner #wheelResult,
 .has-winner #spinResult { text-shadow: 0 3px 24px #f8c38950; }
