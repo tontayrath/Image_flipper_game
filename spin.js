@@ -237,6 +237,17 @@
     ctx.fillText('VH', cx, cy + 1);
     ctx.restore();
 
+    // Fade the wheel lighting into the stage before drawing the pointer.
+    const rimTop = cy - radius - 14;
+    const topFade = ctx.createLinearGradient(0, 0, 0, rimTop);
+    topFade.addColorStop(0, 'black');
+    topFade.addColorStop(1, 'transparent');
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = topFade;
+    ctx.fillRect(0, 0, w, rimTop);
+    ctx.restore();
+
     // Top 12 o'clock pointer / clapper
     ctx.save();
     const py = cy - radius - 18;
