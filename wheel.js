@@ -3,6 +3,9 @@
   const el = id => document.getElementById(id);
   const drum = el('raffleDrum');
   const stage = drum.closest('.wheel-stage');
+  const spinMs = 7000;
+  const dropMs = 1400;
+  const revealMs = 5000;
   let draw = { names: [], history: [] };
   let spinning = false;
   try {
@@ -58,7 +61,7 @@
       ctx.fillStyle = light; ctx.fill();
     }
     const mixing = Math.min(1, progress / .70);
-    const angle = .16 + Math.PI * 4 * (1 - (1 - mixing) ** 2);
+    const angle = .16 + Math.PI * 9 * (1 - (1 - mixing) ** 2);
     const end = (x, y, i) => [x + 51*Math.cos(angle+i*Math.PI/4), y + 116*Math.sin(angle+i*Math.PI/4)];
     const left = Array.from({length:8}, (_,i) => end(230,205,i));
     const right = Array.from({length:8}, (_,i) => end(651,164,i));
@@ -83,7 +86,7 @@
       const col = i % 12, row = Math.floor(i/12);
       const baseX = 250 + col*32 + (row%2)*13;
       const x = baseX + shake*17*Math.sin(mixing*16+i*3);
-      const y = 294 - (baseX-230)*.098 - row*34 - 86*shake*Math.abs(Math.sin(mixing*10+i*1.8));
+      const y = 294 - (baseX-230)*.098 - row*34 - 86*shake*Math.abs(Math.sin(mixing*24+i*1.8));
       const toExit = i === visible-1 ? Math.max(0,(progress-.52)/.18) : 0;
       ball(x+(611-x)*toExit,y+(245-y)*toExit,20,i===visible-1 || i%4===0);
     }
@@ -153,7 +156,7 @@
     el('drawRound').textContent = 'Draw ' + String(draw.history.length + (pending ? 0 : 1)).padStart(2,'0');
     el('stageGuests').textContent = names.length + (names.length === 1 ? ' guest' : ' guests');
     paint(names.length, revealed ? 1 : 0, revealed ? 1 : 0);
-    el('wheelResult').textContent = spinning ? 'Drawing in 3' : revealed ? last.name :
+    el('wheelResult').textContent = spinning ? 'Mixing the capsules…' : revealed ? last.name :
       names.length ? 'Ready to draw' : draw.names.length ? 'All guests have been drawn.' : 'Add guest names to start.';
     el('wheelDecision').hidden = !pending || spinning;
     el('wheelSpin').hidden = pending && !spinning;
@@ -207,14 +210,17 @@
     let clicked = false;
     function frame(now) {
       const elapsed = now-began;
-      const t = reduced ? 1 : Math.min(1, elapsed / 3750);
-      const reveal = reduced ? 1 : Math.min(1,Math.max(0,(elapsed-3750)/2300));
+      const spin = Math.min(1, elapsed / spinMs);
+      const drop = Math.min(1, Math.max(0, (elapsed-spinMs)/dropMs));
+      const t = reduced ? 1 : .70*spin + .30*drop;
+      const reveal = reduced ? 1 : Math.min(1,Math.max(0,(elapsed-spinMs-dropMs)/revealMs));
       paint(names.length, t, reveal);
       if (!reduced && t < 1) {
-        const cue = t < .70 ? 'Drawing in ' + Math.ceil(3*(1-t/.70)) : 'Here comes the winner…';
+        const secondsLeft = Math.ceil((spinMs-elapsed)/1000);
+        const cue = secondsLeft > 3 ? 'Mixing the capsules…' : secondsLeft > 0 ? 'Drawing in ' + secondsLeft : 'Here comes the winner…';
         if (el('wheelResult').textContent !== cue) el('wheelResult').textContent = cue;
       }
-      if (activeGame === 'wheel' && t < .7 && now - lastTick > 140 && !reduced) {
+      if (activeGame === 'wheel' && t < .7 && now - lastTick > 110 + 260*spin**2 && !reduced) {
         playTickSound(false);
         lastTick = now;
       }

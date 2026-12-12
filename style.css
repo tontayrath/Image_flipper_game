@@ -1992,7 +1992,7 @@ body:has(#viewWheel:not([hidden]) .is-presenting) { overflow:hidden; }
 .wheel-stage:is(.has-winner,.is-opening) #wheelResult { font: 800 clamp(32px,6.4vw,110px)/1.55 var(--khmer-sans); color:#fffaf3; text-wrap:balance; }
 @media(prefers-reduced-motion:no-preference) {
   .wheel-stage.has-winner #wheelResult { animation:none; }
-  .is-opening .draw-title { animation:capsule-name .64s ease-out both; }
+  .is-opening .draw-title { animation:capsule-name 1.55s cubic-bezier(.3,0,.2,1) both; }
   @keyframes capsule-name { from { opacity:0; transform:scale(.84); clip-path:inset(0 44%); } to { opacity:1; transform:none; clip-path:inset(0); } }
 }
 .winner-label { color: var(--rose-gold); font: 700 16px var(--sans); letter-spacing: .12em; text-transform: uppercase; }

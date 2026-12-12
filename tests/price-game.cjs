@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
-const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'); process.exit(1); }, 45000);
+const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'); process.exit(1); }, 65000);
 
 (async () => {
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'vh-price-test-'));
@@ -73,7 +73,7 @@ const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'
       $('wheelSpin').click();
       $('wheelSpin').click();
       let opened = false;
-      for (let i = 0; i < 180 && $('wheelDecision').hidden; i++) {
+      for (let i = 0; i < 330 && $('wheelDecision').hidden; i++) {
         if (document.querySelector('.wheel-stage.is-opening')) opened = true;
         await new Promise(r => setTimeout(r, 50));
       }
@@ -117,7 +117,7 @@ const deadline = setTimeout(() => { console.error('FAIL: browser test timed out'
       click('wheelRemove');
       check($('wheelPool').children.length === 1, 'Removed winner leaves draw');
       click('wheelSpin');
-      for (let i = 0; i < 150 && $('wheelDecision').hidden; i++) await new Promise(r => setTimeout(r, 50));
+      for (let i = 0; i < 330 && $('wheelDecision').hidden; i++) await new Promise(r => setTimeout(r, 50));
       click('wheelKeep');
       check($('wheelPool').children.length === 1 && $('wheelHistory').children.length === 2 && !$('wheelSpin').disabled, 'Kept winner stays eligible');
       click('wheelReset'); Swal.clickConfirm();
