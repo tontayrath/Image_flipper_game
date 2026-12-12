@@ -1985,7 +1985,6 @@ body.hide-captions .card-caption {
 #spinCanvas { width:min(100%,690px); }
 .spin-stage { background:radial-gradient(ellipse at 50% 46%,#9b547b 0%,#662d54 39%,#391b3a 69%,#211127 100%); }
 .spin-stage::before { background:
-  radial-gradient(ellipse at 50% 47%,transparent 48%,#edbc873c 48.2%,transparent 48.7%,transparent 61%,#efc38c4a 61.2%,transparent 61.6%,transparent 75%,#efc38c2b 75.2%,transparent 75.5%),
   conic-gradient(from 137deg at 8% 0%,transparent,#ffdc9a29 12deg,transparent 29deg),
   conic-gradient(from 193deg at 92% 0%,transparent,#ffdc9a29 13deg,transparent 30deg); }
 .spin-stage::after { background: repeating-conic-gradient(from 68deg at 50% -135%,transparent 0deg 12deg,#ffdfab22 12.1deg 12.3deg,transparent 12.4deg 16deg) center bottom / 100% 20% no-repeat; }
