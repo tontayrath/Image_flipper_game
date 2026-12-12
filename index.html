@@ -9,6 +9,7 @@
   <script defer fetchpriority="high" src="./vendor/sweetalert2.all.min.js"></script>
   <script defer fetchpriority="high" src="app.js"></script>
   <script defer src="wheel.js"></script>
+  <script defer src="spin.js"></script>
   <script defer fetchpriority="high" src="price.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -91,6 +92,10 @@
           <span class="welcome-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" stroke="currentColor"><rect x="4" y="5" width="16" height="11" rx="3"/><path d="M2 10h2m16 0h2M4 11l-2 9h20l-2-9"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="11" r="2"/></svg></span>
           <span class="welcome-choice"><strong>Lucky Draw</strong><span>Tumble the balls. Draw a guest.</span><b aria-hidden="true">↗</b></span>
         </button>
+        <button type="button" data-play="spin">
+          <span class="welcome-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="2"/><path d="M12 5v6m0 4v6M4 13h6m4 0h6M6.34 7.34l4.24 4.24m2.84 2.84l4.24 4.24M17.66 7.34l-4.24 4.24m-2.84 2.84l-4.24 4.24"/><path d="M10 2h4l-2 3z" fill="currentColor"/></svg></span>
+          <span class="welcome-choice"><strong>Spin Wheel</strong><span>Spin the wheel. Draw a guest.</span><b aria-hidden="true">↗</b></span>
+        </button>
       </div>
     </div>
   </main>
@@ -134,6 +139,7 @@
           <span>Price Guess</span>
         </button>
         <button type="button" class="gtab" data-game="wheel" id="tabWheel"><span class="gtab-num">04</span><span>Lucky Draw</span></button>
+        <button type="button" class="gtab" data-game="spin" id="tabSpin"><span class="gtab-num">05</span><span>Spin Wheel</span></button>
       </nav>
     </header>
 
@@ -412,6 +418,38 @@
         <ol id="wheelHistory" reversed></ol>
         <button type="button" class="bg-mini-btn" id="wheelReset">Start new draw</button>
         <p id="wheelStorage" role="status">Saved in this browser.</p>
+      </aside>
+    </section>
+    <section class="wheel-view" id="viewSpin" aria-label="Spin Wheel" hidden>
+      <div class="wheel-stage spin-stage">
+        <div class="draw-marquee">
+          <span id="spinRound"></span>
+          <img src="./Logo/EXE_VANHONG_PRIMARY_LOGO_DIGITAL_18K%20Rose%20Gold.png" alt="Vanhong Jewelers">
+          <span id="spinStageGuests"></span>
+        </div>
+        <canvas id="spinCanvas" width="760" height="650" aria-hidden="true"></canvas>
+        <div class="draw-title">
+          <p class="winner-label" hidden>Spin wheel winner</p>
+          <p id="spinResult" role="status"></p>
+        </div>
+        <button type="button" class="pc-action" id="spinTrigger">Spin the wheel</button>
+        <div id="spinDecision" hidden>
+          <button type="button" class="pc-action" id="spinRemove">Remove winner</button>
+          <button type="button" class="bg-mini-btn" id="spinKeep">Keep for next draw</button>
+        </div>
+      </div>
+      <aside class="wheel-panel">
+        <form id="spinForm">
+          <label for="spinNames">Guest list</label>
+          <textarea id="spinNames" rows="4" placeholder="One guest name per line" aria-describedby="spinFeedback"></textarea>
+          <button type="submit" class="bg-mini-btn" id="spinAdd">Save guest list</button>
+          <p id="spinFeedback" role="status"></p>
+        </form>
+        <details><summary id="spinCount"></summary><ul id="spinPool"></ul></details>
+        <h2>Winner history</h2>
+        <ol id="spinHistory" reversed></ol>
+        <button type="button" class="bg-mini-btn" id="spinReset">Start new draw</button>
+        <p id="spinStorage" role="status">Saved in this browser.</p>
       </aside>
     </section>
   </div>

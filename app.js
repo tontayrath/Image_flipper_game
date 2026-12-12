@@ -520,15 +520,17 @@ function switchGame(game) {
   document.getElementById("gameShell").hidden = home;
 
   const isMemory = game === "memory";
-  const tabs = { memory: tabMemory, blind: tabBlind, price: document.getElementById("tabPrice"), wheel: document.getElementById("tabWheel") };
-  const views = { memory: viewMemory, blind: viewBlind, price: document.getElementById("viewPrice"), wheel: document.getElementById("viewWheel") };
+  const tabs = { memory: tabMemory, blind: tabBlind, price: document.getElementById("tabPrice"), wheel: document.getElementById("tabWheel"), spin: document.getElementById("tabSpin") };
+  const views = { memory: viewMemory, blind: viewBlind, price: document.getElementById("viewPrice"), wheel: document.getElementById("viewWheel"), spin: document.getElementById("viewSpin") };
   Object.keys(tabs).forEach((k) => {
     tabs[k].classList.toggle("is-active", k === game);
     views[k].hidden = k !== game;
   });
 
   if (home) return;
-  if (game === "wheel") {
+  if (game === "spin") {
+    heroTitle.innerHTML = 'Spin <span class="accent">Wheel</span>';
+  } else if (game === "wheel") {
     heroTitle.innerHTML = 'Lucky <span class="accent">Draw</span>';
   } else if (game === "price") {
     heroTitle.innerHTML = `<span class="accent">Price</span> Guess`;
@@ -545,6 +547,7 @@ document.querySelectorAll("[data-play]").forEach(button => {
     blind: [392, 523.25, 698.46],
     price: [587.33, 739.99, 880],
     wheel: [440, 554.37, 880],
+    spin: [493.88, 659.25, 987.77],
   }[button.dataset.play];
   function previewNote() {
     if (audioCtx?.state === 'running') playTone(notes[0], 0.09, 0, 0.025);
